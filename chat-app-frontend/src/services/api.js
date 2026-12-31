@@ -1,7 +1,15 @@
 import axios from 'axios';
 
-export const API_ORIGIN = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_ORIGIN;
+const configuredApiOrigin = import.meta.env.VITE_API_URL?.trim();
+const configuredSocketUrl = import.meta.env.VITE_SOCKET_URL?.trim();
+const developmentApiOrigin = import.meta.env.DEV ? 'http://localhost:5000' : '';
+
+if (import.meta.env.PROD && !configuredApiOrigin) {
+  throw new Error('VITE_API_URL is required in production');
+}
+
+export const API_ORIGIN = configuredApiOrigin || developmentApiOrigin;
+export const SOCKET_URL = configuredSocketUrl || API_ORIGIN;
 
 const api = axios.create({
   baseURL: `${API_ORIGIN}/api`,
